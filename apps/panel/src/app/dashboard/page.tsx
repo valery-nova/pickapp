@@ -34,9 +34,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const published = products.filter((product) => product.status === "published");
 
   return (
-    <div className="flex min-h-full flex-col">
+    <div className="flex flex-1 flex-col">
       <SiteHeader />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-8">
+      <main className="mx-auto w-full max-w-[1600px] flex-1 px-4 sm:px-6 lg:px-10 py-6 sm:py-8">
         <DashboardShell
           businessName={business.name}
           logoUrl={business.logo_url}

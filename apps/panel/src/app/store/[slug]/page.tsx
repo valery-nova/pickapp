@@ -20,9 +20,9 @@ export default async function StorePage({ params, searchParams }: { params: Prom
   const { business, products, live_sessions: liveSessions } = catalog;
 
   return (
-    <div className="flex min-h-full flex-col">
+    <div className="flex flex-1 flex-col">
       <SiteHeader />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+      <main className="mx-auto w-full max-w-[1600px] flex-1 px-4 sm:px-6 lg:px-10 py-8">
         <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
           <div className="h-40 bg-gradient-to-r from-red-600 to-red-400 sm:h-52">
             {business.cover_url ? (

@@ -35,7 +35,7 @@ export function CatalogBrowser({ business, products, liveSessions }: { business:
           ))}
         </div>
       ) : null}
-      <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
         {filtered.map((product) => (
           <Link key={product.id} href={`/store/${business.slug}/product/${product.id}`} className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
             <div className="relative aspect-[4/5] bg-slate-100">

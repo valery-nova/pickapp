@@ -16,9 +16,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const image = product.images[0]?.url ?? product.image_url ?? "/brand/product-placeholder.svg";
 
   return (
-    <div className="flex min-h-full flex-col">
+    <div className="flex flex-1 flex-col">
       <SiteHeader />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 sm:px-6 lg:px-10 py-8">
         <a href={`/store/${business.slug}`} className="text-sm font-medium text-red-700">← Volver a {business.name}</a>
         <div className="mt-4 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
           <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white">

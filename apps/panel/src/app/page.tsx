@@ -3,9 +3,9 @@ import { SiteHeader } from "@/components/site-header";
 
 export default function Home() {
   return (
-    <div className="flex min-h-full flex-col">
+    <div className="flex flex-1 flex-col">
       <SiteHeader />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-12">
+      <main className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col justify-center px-4 sm:px-6 lg:px-10 py-12">
         <section className="grid items-center gap-8 lg:grid-cols-[1.1fr_0.9fr]">
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-red-600">Para emprendedoras de ropa</p>

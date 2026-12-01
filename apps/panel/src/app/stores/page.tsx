@@ -6,12 +6,12 @@ import { backendGet } from "@/lib/backend";
 export default async function StoresPage() {
   const businesses = (await backendGet<{ businesses: BusinessDTO[] }>("/businesses"))?.businesses ?? [];
   return (
-    <div className="flex min-h-full flex-col">
+    <div className="flex flex-1 flex-col">
       <SiteHeader />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10">
+      <main className="mx-auto w-full max-w-[1600px] flex-1 px-4 sm:px-6 lg:px-10 py-10">
         <h1 className="text-3xl font-bold text-slate-900">Tiendas</h1>
         <p className="mt-2 text-slate-600">Descubre negocios publicados en PICKAPP.</p>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {businesses.map((business) => (
             <Link key={business.id} href={`/store/${business.slug}`} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
               <div className="relative">
