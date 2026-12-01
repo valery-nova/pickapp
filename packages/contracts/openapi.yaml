@@ -1,0 +1,175 @@
+openapi: 3.1.0
+info:
+  title: PICKAPP API
+  version: 0.1.0
+  description: |
+    REST API served by apps/backend. Consumed by apps/panel (same-origin proxy under /api)
+    and by apps/mobile (Flutter). DTO types live in src/ (TypeScript); this file is the
+    language-neutral source for generating the Dart client.
+
+    Authentication: `Authorization: Bearer <Clerk session token>` (mobile) or the Clerk
+    `__session` cookie (web). In demo mode a `pickapp_demo_session` cookie is set by POST /auth/demo.
+    The server resolves the business from the session; clients never send a business id.
+servers:
+  - url: http://localhost:4000/api
+security:
+  - bearer: []
+  - sessionCookie: []
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer }
+    sessionCookie: { type: apiKey, in: cookie, name: __session }
+  responses:
+    Error:
+      description: Error with a stable machine-readable code
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+          description: UNAUTHENTICATED, BUSINESS_NOT_FOUND, PRODUCT_NOT_FOUND, ORDER_NOT_FOUND, LIVE_SESSION_NOT_FOUND, PRODUCT_NOT_AVAILABLE, INSUFFICIENT_STOCK, INVALID_ORDER_TRANSITION, ORDER_EMPTY, INVALID_JSON, VALIDATION_ERROR:<fields>, LLM_API_KEY_MISSING, N8N_BASE_URL_MISSING, AI_INVALID_JSON
+    # Full field lists: packages/contracts/src/contracts.ts and types.ts
+    SessionUser: { type: object }
+    Business: { type: object }
+    Product: { type: object }
+    Inventory: { type: object }
+    Order: { type: object }
+    LiveSession: { type: object }
+    LiveComment: { type: object }
+    DashboardMetrics: { type: object }
+    AnalyticsReport: { type: object }
+    OrderStatus:
+      type: string
+paths:
+  /health:
+    get: { summary: Service status, security: [], responses: { "200": { description: OK } } }
+  /auth/me:
+    get:
+      summary: Current user (null when anonymous) plus data/auth modes
+      responses: { "200": { description: OK } }
+  /auth/demo:
+    post: { summary: Demo sign-in (sets cookie), security: [], responses: { "200": { description: OK }, "400": { $ref: "#/components/responses/Error" } } }
+    delete: { summary: Demo sign-out, security: [], responses: { "200": { description: OK } } }
+  /businesses:
+    get: { summary: List public businesses, security: [], responses: { "200": { description: OK } } }
+    post: { summary: Create the caller's business, responses: { "201": { description: Created }, "401": { $ref: "#/components/responses/Error" } } }
+  /businesses/me:
+    get: { summary: The caller's business or null, responses: { "200": { description: OK } } }
+    patch: { summary: "Update the caller's business (name, description, category, contact, logo_url, cover_url; an empty string removes an image)", responses: { "200": { description: "{ business }" } } }
+  /products:
+    get: { summary: List own products, responses: { "200": { description: OK } } }
+    post: { summary: Create product, responses: { "201": { description: Created } } }
+  /products/draft:
+    post:
+      summary: AI product draft from an image (multipart `file`, optional `description`)
+      requestBody: { content: { multipart/form-data: { schema: { type: object } } } }
+      responses: { "200": { description: OK } }
+  /products/{id}:
+    patch:
+      summary: Update product
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: OK } }
+  /inventory:
+    get: { summary: Own inventory, responses: { "200": { description: OK } } }
+  /inventory/adjust:
+    post: { summary: Adjust stock by delta with a reason, responses: { "200": { description: OK } } }
+  /upload:
+    post:
+      summary: Upload a product image (multipart `file`, max 5 MB)
+      requestBody: { content: { multipart/form-data: { schema: { type: object } } } }
+      responses: { "200": { description: "{ url, provider }" } }
+  /stores/{slug}/catalog:
+    get:
+      summary: Public catalog; query q, category, inStock=1, featured=1
+      security: []
+      parameters: [{ name: slug, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: "{ business, products, live_sessions }" }, "404": { $ref: "#/components/responses/Error" } }
+  /stores/{slug}/products/{id}:
+    get:
+      summary: Public product detail
+      security: []
+      parameters:
+        - { name: slug, in: path, required: true, schema: { type: string } }
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses: { "200": { description: "{ business, product }" }, "404": { $ref: "#/components/responses/Error" } }
+  /orders:
+    post: { summary: Create order (idempotent by idempotency_key; anonymous allowed), security: [], responses: { "201": { description: Created }, "409": { $ref: "#/components/responses/Error" } } }
+    get: { summary: Own orders, optional status filter, responses: { "200": { description: OK } } }
+  /orders/{id}:
+    patch:
+      summary: Change order status
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: OK }, "409": { $ref: "#/components/responses/Error" } }
+  /orders/{id}/receipt:
+    get:
+      summary: SHA-256 receipt (no personal data) and Avalanche Fuji anchor state
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: OK } }
+  /dashboard:
+    get: { summary: Dashboard metrics (confirmed vs pending revenue, stock alerts), responses: { "200": { description: "{ metrics }" } } }
+  /analytics:
+    get:
+      summary: AI commercial report
+      parameters: [{ name: days, in: query, schema: { type: integer, default: 30 } }]
+      responses: { "200": { description: "{ report }" } }
+  /live/public:
+    get:
+      summary: Public live sessions of a business (query business=<slug>)
+      security: []
+      responses: { "200": { description: OK } }
+  /live/sessions:
+    get: { summary: Own live sessions, responses: { "200": { description: OK } } }
+    post: { summary: Create live session, responses: { "201": { description: Created } } }
+  /live/sessions/{id}:
+    get:
+      summary: Public live session with its business
+      security: []
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: "{ session, business }" }, "404": { $ref: "#/components/responses/Error" } }
+    patch:
+      summary: Set status scheduled | live | ended
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: OK } }
+  /live/sessions/{id}/comments:
+    get:
+      summary: Comments (polled today, Realtime later)
+      security: []
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: OK } }
+    post:
+      summary: Post a comment
+      security: []
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "201": { description: Created } }
+  /live/sessions/{id}/events:
+    get:
+      summary: |
+        Server-sent events. Events: ready {status, host}, comment, status, ping; intent only for the owning business.
+        The copilot posts its own comments here as "Asistente PICKAPP". Single backend instance only (in-process bus).
+      security: []
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: text/event-stream }, "404": { $ref: "#/components/responses/Error" } }
+  /live/sessions/{id}/token:
+    post:
+      summary: LiveKit access token. The owner gets a host token (publish); anyone else a viewer token, only while the session is live.
+      security: []
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200": { description: "{ provider, url, token, room, role }" }
+        "409": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+  /live/sessions/{id}/summary:
+    get:
+      summary: Post-LIVE report for the owner (counts, top products, buying intents, orders during the live, recommendations)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: "{ summary }" }, "404": { $ref: "#/components/responses/Error" } }
+  /assistant:
+    post:
+      summary: Sales copilot reply grounded in the business catalog and inventory
+      security: []
+      responses: { "200": { description: "{ conversation_id, reply, intent, referenced_product_ids, provider, model }" }, "404": { $ref: "#/components/responses/Error" } }
