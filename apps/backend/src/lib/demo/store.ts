@@ -222,6 +222,39 @@ function seedDemoDb(db: DemoDb) {
   for (const store of MOCK_STORES) seedStore(db, store);
 }
 
+const COLLECTIONS = Object.keys(emptyDb()) as Array<keyof DemoDb>;
+
+/** Adds showcase stores that are missing and refreshes their product images (photos may have been downloaded since the last save). */
+function topUpShowcase(db: DemoDb) {
+  for (const store of MOCK_STORES) {
+    const business = db.businesses.find((entry) => entry.slug === store.slug);
+    if (!business) {
+      seedStore(db, store);
+      continue;
+    }
+    for (const product of store.products) {
+      const row = db.products.find((entry) => entry.business_id === business.id && entry.name === product.name);
+      const image = row ? db.productImages.find((entry) => entry.product_id === row.id) : undefined;
+      if (image?.url.startsWith("/mock/")) {
+        const url = mockProductUrl(store.slug, product.name);
+        image.url = url;
+        image.storage_path = url;
+      }
+    }
+  }
+}
+
+/** Replaces the in-memory data with a saved snapshot. Returns false (changing nothing) when the snapshot is unusable. */
+export function restoreDemoDb(saved: unknown): boolean {
+  if (!saved || typeof saved !== "object") return false;
+  const candidate = saved as Record<string, unknown>;
+  if (!COLLECTIONS.every((key) => Array.isArray(candidate[key]))) return false;
+  const db = saved as DemoDb;
+  if (env.demoSeed) topUpShowcase(db);
+  (globalThis as DemoGlobal)[globalKey] = db;
+  return true;
+}
+
 export function getDemoDb(): DemoDb {
   const global = globalThis as DemoGlobal;
   if (!global[globalKey]) {
