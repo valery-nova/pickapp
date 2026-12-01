@@ -18,8 +18,10 @@ Each app has its own `package.json`; there are no npm workspaces. Run commands i
 
 ## Commands
 
+From the repo root: `npm run dev` starts backend and panel together (`scripts/dev.mjs`, no dependencies), `npm run dev:share` serves a production build reachable on the network, `npm run setup` installs both apps. Team guide: `docs/DEV_SETUP.md`. Without a database the backend saves its in-memory data to `apps/backend/.data/demo-db.json` (`src/lib/demo/persistence.ts`; `PICKAPP_DATA_FILE=off` disables it), so accounts and stores survive restarts.
+
 ```bash
-# backend (http://localhost:4000, demo mode works with zero credentials)
+# backend (http://localhost:4000, runs with zero credentials)
 cd apps/backend && npm install && npm run dev
 npm run typecheck && npm test
 npx vitest run tests/critical.test.ts -t "name"   # single test

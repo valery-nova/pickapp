@@ -1,0 +1,10 @@
+{
+  "name": "pickapp",
+  "private": true,
+  "description": "PICKAPP monorepo helper scripts. Each app keeps its own package.json; there are no npm workspaces.",
+  "scripts": {
+    "setup": "node scripts/dev.mjs --install-only",
+    "dev": "node scripts/dev.mjs",
+    "dev:share": "node scripts/dev.mjs --share"
+  }
+}

@@ -10,9 +10,16 @@ Social commerce copilot for women entrepreneurs: store, AI product sheets, publi
 - n8n exportable workflows in `n8n/workflows`
 - LLM product drafts and assistant via OpenAI-compatible API or n8n webhook
 
-## Quick start (demo mode)
+## Quick start (sample data)
 
-No credentials required:
+No credentials required. One command from the repository root starts the backend and the panel (details for the team in `docs/DEV_SETUP.md`):
+
+```bash
+npm run dev          # http://localhost:3000, installs dependencies the first time
+npm run dev:share    # same, but reachable from other computers on the network
+```
+
+Data created while running is saved in `apps/backend/.data/` and survives restarts; delete that folder to start again from the sample stores. To run each app by hand:
 
 ```bash
 # terminal 1: API on :4000
