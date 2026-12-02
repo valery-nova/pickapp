@@ -1,0 +1,26 @@
+name: pickapp_mobile
+description: PICKAPP native app for entrepreneurs and customers.
+publish_to: "none"
+version: 0.2.0+2
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_svg: ^2.0.10
+  http: ^1.2.0
+  http_parser: ^4.0.2
+  image_picker: ^1.1.2
+  provider: ^6.1.2
+  shared_preferences: ^2.3.0
+  livekit_client: ^2.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
